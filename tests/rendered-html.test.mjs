@@ -2,17 +2,37 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
-async function render(pathname = "/") {
+// Pages need a signed-in user (proxy.ts); sign a session the same way app/lib/auth.ts does.
+process.env.AUTH_SECRET = "rendered-html-test-secret";
+const base64Url = bytes => Buffer.from(bytes).toString("base64url");
+async function sessionCookie() {
+  const payload = base64Url(JSON.stringify({ email: "test@cody.mn", name: "Test", role: "admin", exp: Math.floor(Date.now() / 1000) + 3600 }));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(process.env.AUTH_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`session:v1:${payload}`));
+  return `wrd_session=${payload}.${base64Url(new Uint8Array(mac))}`;
+}
+
+async function render(pathname = "/", { signedIn = true } = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request(`http://localhost${pathname}`, { headers: { accept: "text/html" } }),
+    new Request(`http://localhost${pathname}`, { headers: { accept: "text/html", ...(signedIn ? { cookie: await sessionCookie() } : {}) } }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
     { waitUntil() {}, passThroughOnException() {} },
   );
 }
+
+test("sends signed-out visitors to the sign-in page", async () => {
+  const response = await render("/customer-file", { signedIn: false });
+  assert.equal(response.status, 307);
+  assert.equal(new URL(response.headers.get("location"), "http://localhost").pathname, "/login");
+
+  const login = await render("/login", { signedIn: false });
+  assert.equal(login.status, 200);
+  assert.match(await login.text(), /type="email"/);
+});
 
 test("server-renders the work report dashboard", async () => {
   const response = await render();
@@ -28,6 +48,7 @@ test("server-renders the work report dashboard", async () => {
   assert.match(html, /Dev\.Master/);
   assert.match(html, /Dev\.All project/);
   assert.match(html, /href="\/customer-file"[^>]*>Customer file<\/a>/);
+  assert.match(html, /href="\/settings"[^>]*>Settings<\/a>/);
   assert.doesNotMatch(html, /customer-section-title|href="\/customer-file\/payments"/);
   assert.doesNotMatch(html, /CX\.Master|CX\.All project|B2C\.Master/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Building your site/i);
@@ -322,4 +343,21 @@ test("renders the add-site form and a not-found state for unknown edit ids", asy
   assert.match(html, /Өгөгдлийн сан холбогдоогүй байна/);
   assert.match(html, /Үндсэн мэдээлэл[\s\S]*Төлөв ба багц[\s\S]*Хариуцагч ба идэвх[\s\S]*Төлбөрийн хэрэгсэл[\s\S]*Google Analytics/);
   assert.match(await missing.text(), /Сайт олдсонгүй/);
+});
+
+test("renders the Үнийн санал tab, the new-quote form and a not-found state", async () => {
+  const [list, filtered, created, missing] = await Promise.all([render("/customer-file/quotes"), render("/customer-file/quotes?status=approved"), render("/customer-file/quotes/new"), render("/customer-file/quotes/view?id=nope")]);
+  for (const response of [list, filtered, created, missing]) assert.equal(response.status, 200);
+  const [listHtml, filteredHtml, createdHtml, missingHtml] = await Promise.all([list.text(), filtered.text(), created.text(), missing.text()]);
+  assert.match(listHtml, /<h1>Үнийн санал<span>\.<\/span><\/h1>/);
+  assert.match(listHtml, /href="\/customer-file\/quotes"[^>]*aria-current="page"[^>]*>Үнийн санал<\/a>/);
+  assert.equal((listHtml.match(/class="customer-quote-row /g) ?? []).length, 33);
+  assert.match(listHtml, /2026 оны 10-р сар/);
+  assert.doesNotMatch(listHtml, /href="\/customer-file\/quotes\/new"/, "no database in tests, so the add button is hidden");
+  assert.equal((filteredHtml.match(/class="customer-quote-row approved"/g) ?? []).length, 11);
+  assert.match(filteredHtml, /23,707,360₮/);
+  assert.match(createdHtml, /<h1>Шинэ үнийн санал<span>\.<\/span><\/h1>/);
+  assert.match(createdHtml, /CC26-36/);
+  assert.match(createdHtml, /Front-end development[\s\S]*ЕРӨНХИЙ МЭДЭЭЛЭЛ/);
+  assert.match(missingHtml, /Үнийн санал олдсонгүй/);
 });

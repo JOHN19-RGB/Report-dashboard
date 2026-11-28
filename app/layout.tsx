@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { SessionProvider, type SessionUser } from "./components/session-context";
+import { SESSION_COOKIE } from "./lib/auth";
+import { sessionAccount } from "./lib/session-user";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,10 +45,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+async function sessionUser(): Promise<SessionUser | null> {
+  const user = await sessionAccount((await cookies()).get(SESSION_COOKIE)?.value).catch(() => null);
+  return user ? { email: user.email, name: user.name, role: user.role, access: user.access } : null;
+}
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="mn">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>{children}</body>
+      <body className={`${geistSans.variable} ${geistMono.variable}`}><SessionProvider user={await sessionUser()}>{children}</SessionProvider></body>
     </html>
   );
 }

@@ -13,3 +13,11 @@ export const customerSiteEdits = sqliteTable("customer_site_edits", {
   updatedAt: text("updated_at").notNull(),
   updatedBy: text("updated_by"),
 });
+
+// Үнийн санал created in the dashboard, or edits to imported ones; `payload` holds { isNew, quote } as JSON.
+export const customerQuotes = sqliteTable("customer_quotes", {
+  id: text("id").primaryKey(),
+  payload: text("payload").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  updatedBy: text("updated_by"),
+});

@@ -1,0 +1,187 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(96.9% 0.005 106) · accent: oklch(70.7% 0.187 34) · display: the dashboard system stack · body: the dashboard system stack (matches every other page, by request)
+ * nav: kept (the dashboard sidebar and topbar) · signature: the access matrix, people against menus · states: busy, error, success, pending invite
+ * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 · weakest: E, a table restacked for phones is easy to get loose; each cell carries its own label so the person and the actions stay in view at 375 */
+/* Hallmark · dropped access => changeAccess, access => setNewUser, onChange(toggle(value · the MenuAccess chips became checkbox cells in the access matrix; each checkbox calls changeAccess or setNewUser directly, so the wiring is unchanged */
+/* Hallmark · finish-review: subagent · fix · 6 findings · 6 resolved (matrix overflow 961 to 1300px now restacks by container width; password field no longer takes the label style; checkbox labels tappable at 44px when stacked; add-row labels and "Заавал биш" restored; profile menus one per line, underlined; invite caption grouped with its list) · gap: the access matrix now leads Settings for admins */
+/* Hallmark · dismissed 25 · .settings-intro p is a one-sentence caption beside a form, which gate 25 allows from 28ch */
+@import url("./account-tokens.css");
+@import url("./account-base.css");
+
+/* ---------- Controls, all eight states ---------- */
+.acct .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: var(--control-h); padding: 0 var(--space-md); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-input); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.acct .btn::before { content: ""; position: absolute; inset: calc(var(--space-2xs) * -1) 0; }
+.acct .btn:active { transform: translateY(1px); }
+.acct .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.acct .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.acct .btn[aria-busy="true"] { cursor: progress; }
+.acct .btn--quiet { border-color: var(--color-muted); background: var(--color-paper-3); color: var(--color-ink); }
+.acct .btn--wide { width: 100%; }
+@media (hover: hover) {
+  .acct .btn:hover:not(:disabled) { background: var(--color-ink-2); border-color: var(--color-ink-2); }
+  .acct .btn--quiet:hover:not(:disabled) { background: var(--color-paper-2); border-color: var(--color-ink); }
+}
+
+.acct .icon-btn { position: relative; display: inline-grid; width: 32px; height: 32px; place-items: center; border: var(--rule-hair) solid transparent; border-radius: var(--radius-input); background: transparent; color: var(--color-muted); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.acct .icon-btn::before { content: ""; position: absolute; inset: calc(var(--space-xs) * -0.75); }
+.acct .icon-btn:active { transform: translateY(1px); }
+.acct .icon-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.acct .icon-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+@media (hover: hover) {
+  .acct .icon-btn:hover:not(:disabled) { background: var(--color-paper-2); color: var(--color-ink); }
+  .acct .icon-btn--danger:hover:not(:disabled) { background: var(--color-error-wash); color: var(--color-error); }
+}
+
+/* The field: the border never changes width; state moves to colour and outline. */
+.acct .field { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
+.acct .field > span:not(.signin-pass), .acct .field-label { color: var(--color-ink); font-size: var(--text-sm); font-weight: 600; }
+.acct .input { width: 100%; min-width: 0; height: var(--control-h); padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-input); outline: 2px solid transparent; outline-offset: -3px; background: var(--color-paper-3); color: var(--color-ink); font-size: var(--text-md); transition: background-color var(--dur-short) var(--ease-out); }
+.acct .input::placeholder { color: var(--color-muted); }
+.acct .input:focus-visible { outline-color: var(--color-focus); }
+.acct .input:disabled, .acct .input[readonly] { background: var(--color-paper-2); color: var(--color-muted); }
+.acct .input:disabled { opacity: 0.55; cursor: not-allowed; }
+.acct .input[aria-invalid="true"] { border-color: var(--color-error); }
+@media (hover: hover) { .acct .input:hover:not(:disabled):not([readonly]) { background: var(--color-paper); } }
+.acct select.input { padding-right: var(--space-lg); }
+
+.acct .check { width: 18px; height: 18px; margin: 0; accent-color: var(--color-ink); cursor: pointer; }
+.acct .check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.acct .check:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.acct .status { min-height: 1lh; font-size: var(--text-sm); }
+.acct .status--error { color: var(--color-error); }
+.acct .status--ok { color: var(--color-success); }
+
+/* ---------- Sign-in, first admin and invite ---------- */
+.signin { display: grid; min-height: 100dvh; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: var(--color-paper); }
+.signin-side { display: flex; min-width: 0; flex-direction: column; padding: var(--space-xl) var(--space-2xl); }
+.signin-mark { align-self: flex-start; border-radius: var(--radius-input); }
+.signin-mark img { display: block; width: 112px; height: auto; }
+.signin-form { display: flex; width: 100%; max-width: 24rem; flex-direction: column; gap: var(--space-md); margin: auto 0; padding: var(--space-2xl) 0; }
+.signin-form h1 { margin-bottom: var(--space-2xs); }
+.signin-lead { max-width: 40ch; color: var(--color-muted); }
+.signin-pass { position: relative; }
+.signin-pass .input { padding-right: var(--space-2xl); }
+.signin-pass .icon-btn { position: absolute; top: calc((var(--control-h) - 32px) / 2); right: var(--space-2xs); }
+.signin-alert { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-input); background: var(--color-error-wash); color: var(--color-error); font-size: var(--text-sm); }
+.signin-form .status:empty { min-height: 0; margin-top: calc(var(--space-md) * -1); }
+.signin-note { color: var(--color-muted); font-size: var(--text-sm); }
+.signin-note a { color: var(--color-ink); font-weight: 600; }
+.signin-foot { color: var(--color-muted); font-size: var(--text-sm); }
+
+.signin-panel { position: relative; display: flex; min-width: 0; flex-direction: column; justify-content: flex-end; gap: var(--space-xl); padding: var(--space-2xl); overflow: hidden; background: var(--color-field); color: var(--color-field-ink); }
+.signin-panel::after { content: ""; position: absolute; top: calc(var(--space-4xl) * -1); right: calc(var(--space-4xl) * -1); width: 34rem; height: 34rem; border: var(--rule-hair) solid var(--color-field-rule); border-radius: var(--radius-round); pointer-events: none; }
+.signin-title { position: relative; max-width: 12ch; font-size: var(--text-statement); font-weight: 700; letter-spacing: -0.035em; line-height: 1; overflow-wrap: break-word; min-width: 0; }
+.signin-menus { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; border-top: var(--rule-hair) solid var(--color-field-rule); }
+.signin-menus > div { display: flex; flex-direction: column; gap: var(--space-2xs); padding: var(--space-lg) var(--space-lg) var(--space-lg) 0; border-bottom: var(--rule-hair) solid var(--color-field-rule); }
+.signin-menus > div:nth-child(even) { padding-left: var(--space-lg); border-left: var(--rule-hair) solid var(--color-field-rule); }
+.signin-menus > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.signin-menus dt { font-size: var(--text-lg); font-weight: 700; }
+.signin-menus dd { margin: 0; color: var(--color-field-muted); font-size: var(--text-sm); }
+.signin-caption { position: relative; color: var(--color-field-muted); font-size: var(--text-sm); }
+.signin-menu-group { position: relative; display: flex; flex-direction: column; gap: var(--space-sm); }
+
+@media (max-width: 60rem) {
+  .signin { grid-template-columns: minmax(0, 1fr); }
+  .signin-panel { display: none; }
+  .signin-side { padding: var(--space-lg); }
+  .signin-form { margin: auto; padding: var(--space-xl) 0; }
+}
+
+/* ---------- Settings ---------- */
+.acct .topbar-actions .btn { min-height: 36px; }
+.acct-who { display: flex; align-items: center; gap: var(--space-xs); color: var(--color-muted); font-size: var(--text-sm); }
+.acct-avatar { display: inline-grid; flex: 0 0 auto; width: 32px; height: 32px; place-items: center; border-radius: var(--radius-round); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); font-weight: 700; }
+
+.settings { width: 100%; max-width: 72rem; margin: 0 auto; padding: var(--space-xl) var(--space-xl) var(--space-3xl); }
+.settings-head { display: flex; flex-direction: column; gap: var(--space-xs); padding-bottom: var(--space-xl); }
+.settings-head p { color: var(--color-muted); }
+
+/* Profile and password: a heading column and a form column, parted by hairlines. */
+.settings-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-xl); padding: var(--space-xl) 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.settings-intro { display: flex; flex-direction: column; gap: var(--space-xs); }
+.settings-intro p { max-width: 34ch; color: var(--color-muted); font-size: var(--text-sm); }
+.settings-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); align-content: start; }
+.settings-form .field--full { grid-column: 1 / -1; }
+.settings-form-foot { display: flex; grid-column: 1 / -1; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.settings-facts { display: grid; grid-column: 1 / -1; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-xs) var(--space-lg); margin: 0; font-size: var(--text-sm); }
+.settings-facts dt { color: var(--color-muted); }
+.settings-facts dd { margin: 0; }
+.settings-facts a { font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-muted); }
+.settings-menu-links { display: flex; flex-direction: column; gap: var(--space-2xs); margin: 0; padding: 0; list-style: none; }
+
+/* People and access: the matrix. */
+.settings-people { container: people / inline-size; display: flex; flex-direction: column; gap: var(--space-lg); padding: var(--space-xl) 0; border-top: var(--rule-hair) solid var(--color-rule); }
+.settings-people-head { display: flex; flex-direction: column; gap: var(--space-xs); }
+.settings-people-head p { max-width: 62ch; color: var(--color-muted); font-size: var(--text-sm); }
+
+.access-scroll { overflow-x: auto; }
+.access { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.access th { padding: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-ink); color: var(--color-muted); font-weight: 600; text-align: left; white-space: nowrap; vertical-align: bottom; }
+.access th.access-menu, .access td.access-menu { width: 7.5rem; text-align: center; }
+.access td { padding: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: middle; }
+.access tbody tr.is-self td:first-child { box-shadow: inset 3px 0 0 var(--color-accent); }
+.access-person { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.access-person > div > strong { display: block; font-size: var(--text-md); font-weight: 600; }
+.access-person > div > span { display: block; color: var(--color-muted); }
+.access-person em { color: var(--color-muted); font-style: normal; font-weight: 400; }
+.access-pending { display: block; margin-top: var(--space-3xs); color: var(--color-pending); font-weight: 600; }
+.acct .access-role { width: 9rem; height: 32px; }
+.access-all { color: var(--color-muted); text-align: center; }
+.access-check { display: flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 32px; cursor: pointer; }
+.access-check-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.access-actions { width: 5.5rem; text-align: right; white-space: nowrap; }
+.access-actions .icon-btn + .icon-btn { margin-left: var(--space-2xs); }
+
+/* The invite link opens under its person's row, in a tinted well. */
+.access tr.access-invite td { padding: 0 var(--space-sm) var(--space-md); }
+.access-well { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm) var(--space-md); align-items: center; padding: var(--space-md); border-radius: var(--radius-well); background: var(--color-paper-2); }
+.access-well p { grid-column: 1 / -1; max-width: 70ch; color: var(--color-ink); }
+.access-well .input { font-family: var(--font-mono); font-size: var(--text-sm); }
+.access-well-actions { display: flex; gap: var(--space-xs); }
+
+/* The add row sits at the foot of the matrix, in the same columns. */
+.access tfoot td { border-bottom: 0; }
+.access tfoot tr.access-add-title td { padding: var(--space-lg) var(--space-sm) 0; }
+.access-add-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs); }
+.access-add-fields .field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.acct .access tfoot .access-role { width: 100%; }
+.settings-people-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+
+@media (max-width: 75rem) {
+  .settings-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+}
+@media (max-width: 60rem) {
+  .settings { padding: var(--space-lg) var(--space-md) var(--space-2xl); }
+  .settings-form { grid-template-columns: minmax(0, 1fr); }
+  .acct-who { display: none; }
+  .settings-people-foot { flex-direction: column; align-items: stretch; }
+}
+
+/* The matrix restacks by its own width, not the screen's: the dashboard sidebar takes 220px down to 760px, so a
+   1024px screen leaves the table about 800px, less than its columns need. Each person becomes a block: name first,
+   then role and actions on one line, then the menus as labelled checkboxes. */
+@container people (max-width: 60rem) {
+  .access thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .access, .access tbody, .access tfoot, .access tr { display: block; }
+  .access tbody tr, .access tfoot tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xs) var(--space-md); padding: var(--space-md) 0; border-bottom: var(--rule-hair) solid var(--color-rule); }
+  .access td { display: block; padding: 0; border: 0; }
+  .access tbody td:first-child, .access tfoot td:first-child { grid-column: 1 / -1; }
+  .access td.access-menu { width: auto; text-align: left; }
+  .access .access-check { justify-content: flex-start; min-height: 44px; }
+  .access .access-check-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+  .access tfoot tr.access-add-title { padding-bottom: 0; border-bottom: 0; }
+  .access tfoot tr.access-add-title td { padding: 0; }
+  .access td.access-all { grid-column: 1 / -1; text-align: left; }
+  .access td.access-role-cell { order: 1; }
+  .access td.access-actions { order: 2; width: auto; align-self: center; }
+  .access td.access-menu, .access td.access-all { order: 3; }
+  .acct .access .access-role { width: 100%; }
+  .access tbody tr.is-self td:first-child { box-shadow: none; }
+  .access tr.access-invite { padding-top: 0; }
+  .access tr.access-invite td { grid-column: 1 / -1; padding: 0; }
+  .access-well { grid-template-columns: minmax(0, 1fr); }
+  .access-add-fields { grid-template-columns: minmax(0, 1fr); }
+  .access-add-fields .field > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+}
