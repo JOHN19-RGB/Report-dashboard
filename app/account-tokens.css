@@ -1,0 +1,45 @@
+/* Tokens for the sign-in and Settings screens. Declared on the screens' theme block rather than :root,
+   so the next/font variable on <body> resolves and nothing leaks into the rest of the dashboard.
+   Values come from the Cody palette in globals.css (:root --canvas, --navy, --ink, --muted, --accent, --blue). */
+[data-theme="cody-account"] {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 2.074rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem; --text-statement: 3rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Paper: the dashboard canvas; paper-2 a tinted well; paper-3 the field surface (tinted, never pure white). */
+  --color-paper: oklch(96.9% 0.005 106);
+  --color-paper-2: oklch(93.6% 0.008 265);
+  --color-paper-3: oklch(99.2% 0.003 265);
+  /* Ink: the Cody navy. ink-2 is the pressed/hover navy. muted carries secondary text and field edges (4.5:1 on paper). */
+  --color-ink: oklch(25.5% 0.048 265);
+  --color-ink-2: oklch(35.8% 0.072 261);
+  --color-muted: oklch(50% 0.03 265);
+  --color-rule: oklch(90.5% 0.008 265);
+  /* The coral of the Cody mark: a signal only (the current row marker, the logo). Text on it is navy. */
+  --color-accent: oklch(70.7% 0.187 34);
+  --color-accent-ink: oklch(25.5% 0.048 265);
+  /* The dashboard's focus blue (globals.css --blue). */
+  --color-focus: oklch(58.2% 0.189 258);
+  /* The navy field of the sign-in panel, and the ink that sits on it. */
+  --color-field: oklch(26% 0.052 264);
+  --color-field-ink: oklch(96.9% 0.005 106);
+  --color-field-muted: oklch(78% 0.03 262);
+  --color-field-rule: oklch(36% 0.045 264);
+  --color-error: oklch(52% 0.19 27); --color-error-wash: oklch(96.5% 0.02 27);
+  --color-success: oklch(48% 0.11 165); --color-success-wash: oklch(96.5% 0.025 165);
+  --color-pending: oklch(50% 0.11 70);
+
+  /* The same face every other dashboard page renders: Tailwind's default stack (globals.css body font resolves to it). */
+  --font-body: var(--default-font-family, ui-sans-serif, system-ui, sans-serif);
+  --font-display: var(--font-body);
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-input: 8px; --radius-well: 12px; --radius-round: 999px;
+  --rule-hair: 1px;
+  --control-h: 40px;
+  --tracking-display: -0.025em;
+  --display-weight: 700;
+}
