@@ -57,13 +57,14 @@ export function useCustomerData() {
   return value;
 }
 
-export type CustomerFilePage = "overview" | "sites" | "payments" | "contacts";
+export type CustomerFilePage = "overview" | "sites" | "payments" | "contacts" | "quotes";
 
 const PAGES: Array<{ key: CustomerFilePage; href: string; label: string }> = [
   { key: "overview", href: "/customer-file", label: "Тойм" },
   { key: "sites", href: "/customer-file/sites", label: "Сайтууд" },
   { key: "payments", href: "/customer-file/payments", label: "Төлбөр" },
   { key: "contacts", href: "/customer-file/contacts", label: "Холбоо барих" },
+  { key: "quotes", href: "/customer-file/quotes", label: "Үнийн санал" },
 ];
 
 export const sitesHref = (patch: Partial<CustomerFilters> = {}) => {
@@ -176,12 +177,15 @@ export function Pagination({ page, pageSize, total, onChange, label }: { page: n
   </nav>;
 }
 
+const FORM_TITLES: Array<[string, string]> = [["/sites/new", "Шинэ сайт"], ["/sites/edit", "Засах"], ["/quotes/new", "Шинэ санал"], ["/quotes/edit", "Засах"], ["/quotes/view", "Харах"]];
+
 // Sidebar, topbar and page frame live in the route layout so switching tabs only swaps the page body.
 export function CustomerFileFrame({ children }: { children: ReactNode }) {
   const [mobileMenu, setMobileMenu] = useState(false);
   const pathname = usePathname();
-  const formTitle = pathname.endsWith("/sites/new") ? "Шинэ сайт" : pathname.endsWith("/sites/edit") ? "Засах" : null;
-  const current = formTitle ? PAGES[1] : [...PAGES].reverse().find(item => pathname.startsWith(item.href)) ?? PAGES[0];
+  const formTitle = FORM_TITLES.find(([suffix]) => pathname.endsWith(suffix))?.[1] ?? null;
+  // Longest matching href wins, so /customer-file/quotes/new belongs to Үнийн санал and not the overview.
+  const current = [...PAGES].reverse().find(item => pathname.startsWith(item.href)) ?? PAGES[0];
   return <div className="app-shell dev-dashboard customer-file-dashboard">
     <TeamSidebar section="customers" open={mobileMenu} onClose={() => setMobileMenu(false)} />
     <main className="main-content">
@@ -239,7 +243,7 @@ export function CustomerFileShell({ page, title, description, actions, variant =
     <section className="hero dev-dashboard-hero customer-hero"><div className="eyebrow"><span /> CUSTOMER FILE</div><h1>{title}<span>.</span></h1><p>{description}</p></section>
     {variant === "page" && <div className="customer-page-bar">
       <CustomerTabs page={page} />
-      <div className="customer-page-actions">{actions}{editsAvailable && <Link className="customer-button primary" href={newSiteHref()}><Plus size={15} />Шинэ сайт</Link>}</div>
+      <div className="customer-page-actions">{actions}{editsAvailable && page !== "quotes" && <Link className="customer-button primary" href={newSiteHref()}><Plus size={15} />Шинэ сайт</Link>}</div>
     </div>}
     <div className="customer-page-body">{children}</div>
   </>;

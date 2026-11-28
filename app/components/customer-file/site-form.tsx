@@ -83,7 +83,7 @@ function FormSection({ title, description, children }: { title: string; descript
 }
 
 // Shown instead of the form until this browser has entered the team passcode.
-function EditUnlock() {
+export function EditUnlock() {
   const router = useRouter();
   const [passcode, setPasscode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +102,7 @@ function EditUnlock() {
   return <form className="customer-unlock" onSubmit={event => void unlock(event)} noValidate>
     <span className="customer-unlock-icon"><Lock size={20} /></span>
     <h2>Засварлах эрх шаардлагатай</h2>
-    <p>Customer file-д сайт нэмэх, засах, устгахын тулд багийн passcode оруулна уу. Энэ хөтөч 30 хоног сануулна.</p>
+    <p>Customer file-д сайт, үнийн санал нэмэх, засах, устгахын тулд багийн passcode оруулна уу. Энэ хөтөч 30 хоног сануулна.</p>
     <label className={`customer-field${error ? " invalid" : ""}`}>
       <span className="customer-field-label">Passcode</span>
       <input type="password" value={passcode} onChange={event => { setPasscode(event.target.value); setError(null); }} autoComplete="current-password" autoFocus />
@@ -112,7 +112,7 @@ function EditUnlock() {
   </form>;
 }
 
-async function lockEditing(router: ReturnType<typeof useRouter>) {
+export async function lockEditing(router: ReturnType<typeof useRouter>) {
   await fetch("/api/customer-sites/unlock", { method: "DELETE" }).catch(() => null);
   router.refresh();
 }

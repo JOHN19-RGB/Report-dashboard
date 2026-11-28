@@ -93,6 +93,7 @@ All saved data lives in one Supabase Postgres project, reached only from server 
 | Table | Written by | Holds |
 | --- | --- | --- |
 | `customer_site_edits` | `db/supabase-site-edits.ts` | Customer file sites added/edited in the app, merged over `app/data/customer-file.json` |
+| `customer_quotes` | `db/customer-quotes.ts` | Үнийн санал created in the app (id = quote number) or edits of imported ones, merged over `app/data/customer-quotes.json` |
 | `clickup_snapshots` | `db/clickup-snapshot.ts` | Latest ClickUp report per menu (1 = CX, 2 = Dev), gzip+base64 JSON |
 | `clickup_sync_runs` | `db/clickup-snapshot.ts` | One row per ClickUp refresh: trigger, mode, task counts, size, or the error |
 | `ai_summaries` | `db/ai-summaries.ts` | Groq summary text that passed verification, keyed by sha256(kind, models, prompt) |
@@ -113,6 +114,7 @@ The Customer file menu is built from the team's Google Sheet exports. Re-import 
 | Site info | `node scripts/import-customer-file.mjs "<csv>"` | `app/data/customer-file.json` |
 | Payment type | `node scripts/import-customer-payments.mjs "<csv>"` | `app/data/customer-payments.json` |
 | Contacts info | `node scripts/import-customer-contacts.mjs "<csv>"` | `app/data/customer-contacts.json` |
+| 2026 Үнийн санал (List of) | `node scripts/import-customer-quotes.mjs "<csv>"` | `app/data/customer-quotes.json` |
 
 Payments and contacts are linked to sites when the page loads (by domain, the `*.cody.mn` preview domain, and for
 contacts a unique company name), so they follow later site edits. The contacts import splits cells holding several
@@ -145,3 +147,14 @@ Without Supabase settings, local `npm run dev` falls back to the Cloudflare D1 b
 
 - [vinext Documentation](https://github.com/cloudflare/vinext)
 - [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+
+### Үнийн санал (price quotes)
+
+The **Үнийн санал** tab lists the imported quotes grouped by month, with status/sender/month/payment filters and KPI
+tiles (the approved total equals the sheet's "Нийт" row). **Шинэ үнийн санал** creates a quote numbered after the highest
+number used that year (`CC26-36`, `CC26-37` …; a new year starts at `CC27-01`). The server assigns the number when
+saving and never overwrites, so two people saving at once get different numbers. Saved quotes open in a view laid out after
+the "2026 Үнийн санал of Cody (btf)" sheet template, with **PDF татах** (vector PDF via jsPDF; DejaVu Serif text, the ₮
+sign from Noto Sans) and **Excel татах** (.xlsx via exceljs, same cell layout as the sheet, with SUM/discount formulas),
+plus **Хэвлэх**. Prices are entered VAT-inclusive (НӨАТ-ТАЙ ҮНЭ); the seller block lives in `CODY_COMPANY_LINES`. Status and payment can be
+changed from the quote's side panel. Saving needs `supabase/migrations/20261103000000_customer_quotes.sql` applied.
